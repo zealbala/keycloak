@@ -431,6 +431,9 @@ public final class DatabasePropertyMappers implements PropertyMapperGrouping {
                 return null;
             }
 
+            if (vendor == Vendor.POSTGRES && AWS_JDBC_WRAPPER_DRIVER.equals(getDatasourceOptionValue(DatabaseOptions.DB_DRIVER, datasource).orElse(null))) {
+                return durationToMillis(value);
+            }
             if (vendor == Vendor.MSSQL || vendor == Vendor.POSTGRES) {
                 return durationToSeconds(value);
             }
@@ -507,7 +510,7 @@ public final class DatabasePropertyMappers implements PropertyMapperGrouping {
         }
 
         String dbDriver = getDatasourceOptionValue(DatabaseOptions.DB_DRIVER, datasource).orElse(null);
-        // The AWS JDBC Wrapper passes connection properties through to the underlying PostgreSQL driver
+        // The AWS JDBC Wrapper supports PostgreSQL connection properties
         boolean awsJdbcWrapperOnPostgresql = vendor == Vendor.POSTGRES && AWS_JDBC_WRAPPER_DRIVER.equals(dbDriver);
         // Any other custom driver is unknown, so do not add properties it might not support
         boolean unknownCustomDriver = isCustomDriver(db, dbDriver) && !awsJdbcWrapperOnPostgresql;
